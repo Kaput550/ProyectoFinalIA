@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Templo Antiguo — Endless Runner 3D</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="canvas-juego" aria-label="Escena 3D del juego"></canvas>
+
+    <div id="capas-ui">
+      <!-- Pantalla 1: Inicio -->
+      <section id="pantalla-inicio" class="pantalla-superpuesta" aria-label="Pantalla de inicio">
+        <div class="tarjeta-templo tarjeta-inicio">
+          <p class="etiqueta-templo">Detector de Poses YOLOv8n · 100 % Offline</p>
+          <h1 class="titulo-principal">Templo Antiguo</h1>
+          <p class="subtitulo-inicio">
+            Esquiva obstáculos y recolecta reliquias usando tu cuerpo o el teclado.
+          </p>
+
+          <div class="fila-estado-inicio">
+            <div class="bloque-modo" role="group" aria-label="Modo de control">
+              <span class="etiqueta-campo">Modo de control</span>
+              <div class="selector-modo">
+                <button id="btn-modo-camara" type="button" class="btn-modo activo" aria-pressed="true">
+                  Cámara
+                </button>
+                <button id="btn-modo-teclado" type="button" class="btn-modo" aria-pressed="false">
+                  Teclado
+                </button>
+              </div>
+            </div>
+
+            <div class="bloque-ws">
+              <span class="etiqueta-campo">Conexión Visión</span>
+              <span id="ws-estado-inicio" class="insignia-ws estado-amarillo">Conectando…</span>
+            </div>
+
+            <div class="bloque-marca">
+              <span class="etiqueta-campo">Mejor marca</span>
+              <strong id="inicio-mejor-marca" class="valor-dorado">0</strong>
+            </div>
+          </div>
+
+          <div class="guia-poses-rapida" aria-label="Guía de poses y controles">
+            <div class="item-guia">
+              <span class="titulo-guia">Neutral</span>
+              <span>Correr · Postura base</span>
+            </div>
+            <div class="item-guia">
+              <span class="titulo-guia">Salto</span>
+              <span>Brazos arriba · ↑ / W / Espacio</span>
+            </div>
+            <div class="item-guia">
+              <span class="titulo-guia">Agachado</span>
+              <span>Flexión · ↓ / S</span>
+            </div>
+            <div class="item-guia">
+              <span class="titulo-guia">Escudo</span>
+              <span>Brazos en X · E (rompe muros)</span>
+            </div>
+          </div>
+
+          <p class="nota-teclado-inicio">
+            Carriles: posición horizontal frente a la cámara o ← / → (A / D). Pausa: P / Esc · Depuración: F.
+          </p>
+
+          <div class="acciones-principales">
+            <button id="btn-calibrar" type="button" class="btn-secundario">Calibrar</button>
+            <button id="btn-jugar" type="button" class="btn-primario">Jugar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pantalla 2: Calibración -->
+      <section id="pantalla-calibracion" class="pantalla-superpuesta" hidden aria-label="Pantalla de calibración">
+        <div class="tarjeta-templo tarjeta-calibracion">
+          <header class="cal-encabezado">
+            <div>
+              <h2>Calibración de Cámara y Poses</h2>
+              <p class="cal-subtitulo">
+                Colócate a 2.5–3.5 m, prueba los 3 carriles y confirma las 4 poses antes de empezar.
+              </p>
+            </div>
+            <span id="cal-aviso-encuadre" class="insignia-encuadre encuadre-naranja">
+              Colócate frente a la cámara para detectar tu cuerpo
+            </span>
+          </header>
+
+          <div class="cal-cuerpo">
+            <div class="cal-visor-contenedor">
+              <img id="cal-video-img" alt="Vista previa de cámara con detección" hidden />
+              <div id="cal-video-vacio" class="cal-video-vacio">
+                Esperando señal de video de cámara o simulador…
+              </div>
+
+              <div class="cal-capa-carriles" aria-hidden="true">
+                <div id="cal-carril-0" class="cal-zona-carril">
+                  <span class="cal-nombre-carril">Izquierdo</span>
+                </div>
+                <div id="cal-carril-1" class="cal-zona-carril carril-activo">
+                  <span class="cal-nombre-carril">Centro</span>
+                </div>
+                <div id="cal-carril-2" class="cal-zona-carril">
+                  <span class="cal-nombre-carril">Derecho</span>
+                </div>
+                <div class="cal-linea-division linea-1"></div>
+                <div class="cal-linea-division linea-2"></div>
+              </div>
+            </div>
+
+            <aside class="cal-panel-datos">
+              <div class="cal-lecturas">
+                <div class="dato-cal">
+                  <span class="etiqueta-campo">Clase detectada</span>
+                  <strong id="cal-clase">—</strong>
+                </div>
+                <div class="dato-cal">
+                  <span class="etiqueta-campo">Confianza</span>
+                  <strong id="cal-confianza">0 %</strong>
+                </div>
+                <div class="dato-cal">
+                  <span class="etiqueta-campo">FPS YOLO</span>
+                  <strong id="cal-fps-yolo">0.0</strong>
+                </div>
+                <div class="dato-cal">
+                  <span class="etiqueta-campo">Carril activo</span>
+                  <strong id="cal-carril-texto">Centro</strong>
+                </div>
+              </div>
+
+              <div class="cal-bloque-poses">
+                <div class="cal-poses-cabecera">
+                  <span class="etiqueta-campo">Confirmación de poses</span>
+                  <strong id="cal-poses-conteo" class="valor-dorado">0 / 4</strong>
+                </div>
+                <div class="cal-grid-poses">
+                  <div id="cal-pose-neutral" class="cal-indicador-pose">
+                    <span class="pose-estado">○</span>
+                    <div>
+                      <strong>Neutral</strong>
+                      <small>De pie, relajado</small>
+                    </div>
+                  </div>
+                  <div id="cal-pose-salto" class="cal-indicador-pose">
+                    <span class="pose-estado">○</span>
+                    <div>
+                      <strong>Salto</strong>
+                      <small>Brazos arriba</small>
+                    </div>
+                  </div>
+                  <div id="cal-pose-agachado" class="cal-indicador-pose">
+                    <span class="pose-estado">○</span>
+                    <div>
+                      <strong>Agachado</strong>
+                      <small>Flexión de piernas</small>
+                    </div>
+                  </div>
+                  <div id="cal-pose-escudo" class="cal-indicador-pose">
+                    <span class="pose-estado">○</span>
+                    <div>
+                      <strong>Escudo</strong>
+                      <small>Brazos cruzados en X</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <footer class="acciones-calibracion">
+            <button id="btn-cal-volver" type="button" class="btn-secundario">Volver</button>
+            <button id="btn-cal-listo" type="button" class="btn-primario">¡Listo!</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- Pantalla 3: HUD en Juego + PiP + Línea de Depuración -->
+      <section id="hud-juego" hidden aria-label="Indicadores de partida">
+        <div class="hud-barra-superior">
+          <div class="hud-grupo-metricas">
+            <div class="hud-bloque">
+              <span class="hud-etiqueta">Puntos</span>
+              <strong id="hud-puntos" class="hud-valor valor-dorado">0</strong>
+            </div>
+            <div class="hud-bloque">
+              <span class="hud-etiqueta">Distancia</span>
+              <strong id="hud-distancia" class="hud-valor">0 m</strong>
+            </div>
+            <div class="hud-bloque">
+              <span class="hud-etiqueta">Reliquias</span>
+              <strong id="hud-reliquias" class="hud-valor">0</strong>
+            </div>
+            <div class="hud-bloque">
+              <span class="hud-etiqueta">Pose</span>
+              <strong id="hud-pose" class="hud-valor">neutral</strong>
+            </div>
+          </div>
+
+          <div class="hud-grupo-estado">
+            <span id="hud-escudo" class="insignia-escudo">Escudo: Inactivo</span>
+            <span id="hud-ws-estado" class="insignia-ws estado-amarillo">Conectando…</span>
+            <button id="btn-hud-pausa" type="button" class="btn-icono-pausa" title="Pausar (P)">
+              Pausa
+            </button>
+          </div>
+        </div>
+
+        <div id="linea-depuracion" class="linea-depuracion" hidden aria-live="off">
+          <span>Juego: <strong id="debug-fps-juego">0 FPS</strong></span>
+          <span>YOLO: <strong id="debug-fps-yolo">0.0 FPS</strong></span>
+          <span>Latencia: <strong id="debug-latencia">0 ms</strong></span>
+          <span>x cruda: <strong id="debug-x-cruda">—</strong></span>
+        </div>
+
+        <div id="pip-camara" class="pip-camara" hidden>
+          <img id="pip-img" alt="Overlay de cámara" />
+        </div>
+      </section>
+
+      <!-- Pantalla 4: Pausa (manual y automática) -->
+      <section id="pantalla-pausa" class="pantalla-superpuesta" hidden aria-label="Pantalla de pausa">
+        <div class="tarjeta-templo tarjeta-compacta">
+          <h2 id="pausa-titulo">Partida en pausa</h2>
+          <p id="pausa-mensaje" class="pausa-mensaje">
+            Presiona P, Esc o Continuar para reanudar la carrera.
+          </p>
+          <div id="pausa-cuenta" class="pausa-cuenta" hidden>3</div>
+
+          <div class="acciones-verticales">
+            <button id="btn-pausa-continuar" type="button" class="btn-primario">Continuar</button>
+            <button id="btn-pausa-teclado" type="button" class="btn-secundario" hidden>
+              Cambiar a Teclado
+            </button>
+            <button id="btn-pausa-inicio" type="button" class="btn-secundario">Volver a Inicio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pantalla 5: Game Over -->
+      <section id="pantalla-gameover" class="pantalla-superpuesta" hidden aria-label="Fin de partida">
+        <div class="tarjeta-templo tarjeta-compacta">
+          <span id="go-nuevo-record" class="insignia-record" hidden>¡Nuevo récord!</span>
+          <h2>Fin de la partida</h2>
+          <p id="go-motivo" class="go-motivo">Has chocado con un obstáculo.</p>
+
+          <div class="go-resumen">
+            <div class="go-dato">
+              <span>Puntaje final</span>
+              <strong id="go-puntaje" class="valor-dorado">0</strong>
+            </div>
+            <div class="go-dato">
+              <span>Distancia</span>
+              <strong id="go-distancia">0 m</strong>
+            </div>
+            <div class="go-dato">
+              <span>Reliquias</span>
+              <strong id="go-reliquias">0</strong>
+            </div>
+            <div class="go-dato">
+              <span>Muros rotos</span>
+              <strong id="go-muros">0</strong>
+            </div>
+            <div class="go-dato go-dato-ancho">
+              <span>Mejor marca</span>
+              <strong id="go-mejor-marca" class="valor-dorado">0</strong>
+            </div>
+          </div>
+
+          <div class="acciones-principales">
+            <button id="btn-go-inicio" type="button" class="btn-secundario">Inicio</button>
+            <button id="btn-go-reintentar" type="button" class="btn-primario">Reintentar (Enter)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
