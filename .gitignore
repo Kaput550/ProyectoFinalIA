@@ -1,0 +1,26 @@
+# Imágenes crudas del dataset (se suben a Roboflow y Mendeley Data, no a GitHub)
+dataset_crudo/
+
+# Salidas crudas de entrenamiento de Ultralytics
+runs/
+
+# Archivos compilados y caché de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales de Python
+.venv/
+venv/
+
+# Paquetes comprimidos (ej. entrega_colab.zip o exportaciones de dataset)
+*.zip
+
+# Caché de Jupyter / Colab
+.ipynb_checkpoints/
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+
+# NOTA SDD: NO ignorar *.pt, models/, resultados/ ni juego/libs/
+# (forman parte de los entregables y ejecución 100 % offline según specs/)
