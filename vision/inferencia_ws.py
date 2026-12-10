@@ -20,6 +20,7 @@ SEED = 42
 CLASES = ["neutral", "salto", "agachado", "escudo"]
 ANCHO_CAMARA = 640
 ALTO_CAMARA = 480
+FPS_CAMARA = 30
 ANCHO_OVERLAY = 320
 ALTO_OVERLAY = 240
 CALIDAD_JPEG = 70
@@ -43,8 +44,7 @@ def fijar_semilla_y_dispositivo():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Dispositivo en uso: {device}")
     dispositivo_yolo = 0 if device.type == "cuda" else "cpu"
-    usar_half = device.type == "cuda"
-    return device, dispositivo_yolo, usar_half
+    return device, dispositivo_yolo
 
 
 def parsear_argumentos():
@@ -121,11 +121,15 @@ def abrir_fuente_video(origen):
 
     if not es_archivo:
         if sys.platform == "win32":
-            cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW)
+            cap = cv2.VideoCapture(idx, cv2.CAP_MSMF)
+            if not cap.isOpened():
+                cap.release()
+                cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW)
         else:
             cap = cv2.VideoCapture(idx)
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, ANCHO_CAMARA)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, ALTO_CAMARA)
+        cap.set(cv2.CAP_PROP_FPS, FPS_CAMARA)
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
     else:
         cap = cv2.VideoCapture(origen)
@@ -135,10 +139,15 @@ def abrir_fuente_video(origen):
         print(f"Error: no se pudo abrir la fuente de video '{origen}'.")
         sys.exit(1)
 
+    # Descartar los primeros frames de arranque del driver de cámara antes del bucle
+    if not es_archivo:
+        for _ in range(3):
+            cap.read()
+
     return cap, es_archivo
 
 
-def cargar_modelo(ruta_weights, imgsz, conf, dispositivo_yolo, usar_half):
+def cargar_modelo(ruta_weights, imgsz, conf, dispositivo_yolo):
     """Carga el modelo YOLOv8, verifica modo prueba COCO y ejecuta calentamiento."""
     try:
         model = YOLO(ruta_weights)
@@ -176,8 +185,6 @@ def cargar_modelo(ruta_weights, imgsz, conf, dispositivo_yolo, usar_half):
         "device": dispositivo_yolo,
         "verbose": False,
     }
-    if usar_half:
-        kwargs_warmup["half"] = True
     model.predict(frame_calentamiento, **kwargs_warmup)
     return model, modo_prueba_coco
 
@@ -247,7 +254,6 @@ def leer_e_inferir(
     imgsz,
     conf_min,
     dispositivo_yolo,
-    usar_half,
     modo_prueba_coco,
 ):
     """Captura un frame, aplica espejo/redimensionado e infiere con YOLOv8n."""
@@ -274,8 +280,6 @@ def leer_e_inferir(
         "device": dispositivo_yolo,
         "verbose": False,
     }
-    if usar_half:
-        kwargs_pred["half"] = True
     resultados = model.predict(frame, **kwargs_pred)
     ms_inferencia = (time.perf_counter() - t_inf_inicio) * 1000.0
 
@@ -381,9 +385,9 @@ def guardar_metricas_rendimiento(registros):
 
 async def ejecutar_servidor(args):
     """Ejecuta el servidor WebSocket y el bucle principal de inferencia."""
-    _, dispositivo_yolo, usar_half = fijar_semilla_y_dispositivo()
+    _, dispositivo_yolo = fijar_semilla_y_dispositivo()
     model, modo_prueba_coco = cargar_modelo(
-        args.weights, args.imgsz, args.conf, dispositivo_yolo, usar_half
+        args.weights, args.imgsz, args.conf, dispositivo_yolo
     )
     cap, es_archivo = abrir_fuente_video(args.camara)
 
@@ -419,7 +423,6 @@ async def ejecutar_servidor(args):
                     args.imgsz,
                     args.conf,
                     dispositivo_yolo,
-                    usar_half,
                     modo_prueba_coco,
                 )
 

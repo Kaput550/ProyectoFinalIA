@@ -77,59 +77,75 @@ pip install -r requirements.txt
 python -c "import ultralytics, cv2, websockets, seaborn, sklearn; print('Imports OK')"
 ```
 
-## Uso rápido
+## Uso rápido (Inferencia + Juego 3D)
 
-> Nota: varios módulos se implementan progresivamente siguiendo los specs en `specs/`.
+### 1. Entregable oficial autocontenido (`IA-10`)
 
-1. **Capturar imágenes para el dataset (`IA-02`):**
+```powershell
+# Ejecutar detección en tiempo real con ventana OpenCV y servidor WebSocket
+python 26b_IASC_PF_JosueZarateMijares.py --ventana
 
-   ```bash
-   python vision/captura_dataset.py --clase salto --cantidad 40 --intervalo 0.5
-   python vision/captura_dataset.py --clase salto --video ruta_video.mp4 --cada 10
-   ```
+# Medir rendimiento local en 300 frames -> resultados/rendimiento_local.csv
+python 26b_IASC_PF_JosueZarateMijares.py --weights models/best.pt --medir 300
+```
 
-2. **Entrenar y evaluar en Google Colab (`IA-05` / `IA-06`):**
-   - Abrir `notebooks/entrenamiento_yolov8_poses.ipynb` en Colab con acelerador GPU.
-   - Configurar el *Secret* `ROBOFLOW_API_KEY` (o usar `FUENTE_DATASET = "drive_zip"`).
-   - Ejecutar todas las celdas y descomprimir `entrega_colab.zip` en la raíz del repositorio.
+### 2. Ejecutar inferencia modular + juego 3D en paralelo
 
-3. **Probar el WebSocket con el simulador (`IA-07`, sin cámara ni `best.pt`):**
+- **Terminal 1 (Servidor de visión):**
 
-   ```bash
-   python vision/simulador_ws.py
-   python vision/simulador_ws.py --interactivo
-   ```
+  ```powershell
+  python vision/inferencia_ws.py --weights models/best.pt --ventana
+  ```
 
-   Verificar recepción en otra terminal:
+  *(También cuenta con modo prueba usando `--weights yolov8n.pt` COCO o el simulador sin cámara `python vision/simulador_ws.py`).*
 
-   ```bash
-   python -m websockets ws://localhost:8765
-   ```
+- **Terminal 2 (Cliente web 3D — requiere servidor HTTP por usar ES Modules):**
 
-4. **Ejecutar inferencia en tiempo real (`IA-08` / `IA-09`):**
+  ```powershell
+  python -m http.server 8000 --directory juego
+  ```
 
-   ```bash
-   # Modo prueba con modelo COCO preentrenado (detecta 'person' como 'neutral')
-   python vision/inferencia_ws.py --weights yolov8n.pt --ventana
+  Abrir en Chrome o Edge: `http://localhost:8000` (100 % *offline*, con respaldo completo de teclado).
 
-   # Modo final con el modelo entrenado del equipo
-   python vision/inferencia_ws.py --weights models/best.pt --ventana
+### 3. Captura de dataset y entrenamiento
 
-   # Medición de rendimiento local (300 frames -> resultados/rendimiento_local.csv)
-   python vision/inferencia_ws.py --weights models/best.pt --medir 300
-   ```
+```powershell
+# Captura desde cámara web espejeada o extracción de frames desde video
+python vision/captura_dataset.py --clase salto --cantidad 40 --intervalo 0.5
+python vision/captura_dataset.py --clase salto --video ruta_video.mp4 --cada 10
+```
 
-5. **Ejecutar el juego 3D en local (`JUEGO-01`..`JUEGO-07`):**
-   Los ES Modules requieren servidor HTTP (no abrir `index.html` con doble clic):
+El entrenamiento comparativo (`corrida_base` vs. `corrida_regularizada`) se ejecuta en Google Colab mediante `notebooks/entrenamiento_yolov8_poses.ipynb`.
 
-   ```bash
-   python -m http.server 8000 --directory juego
-   ```
+## Resultados principales
 
-   Abrir en el navegador: `http://localhost:8000`
+### 1. Comparativa `corrida_base` vs. `corrida_regularizada` en `test` ([`resultados/tabla_comparativa.csv`](resultados/tabla_comparativa.csv))
+
+Dataset propio etiquetado en Roboflow (`70/20/10`, sin aumento *offline*): **573 instancias** (`neutral`: 150, `salto`: 151, `agachado`: 122, `escudo`: 150; 405 en `train`, 111 en `val`, 57 en `test`).
+
+| Corrida | Épocas (Mejor) | Precision | Recall | F1 | mAP@0.5 | mAP@0.5:0.95 | `train_box_loss` | `val_box_loss` | `brecha_box_loss` | Tiempo (min) | Inferencia T4 (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `corrida_base` | 100 (80) | 0.9913 | 0.9981 | 0.9947 | 1.0000 | 0.9555 | 0.0147 | 0.2428 | 0.2282 | 5.77 | 4.13 |
+| `corrida_regularizada` | 100 (98) | 0.9962 | 0.9858 | 0.9910 | 1.0000 | 0.9734 | 0.3068 | 0.3228 | 0.0160 | 5.61 | 4.73 |
+
+- La regularización (*Data Augmentation* en línea y `weight_decay = 0.0005`) redujo `brecha_box_loss` de **`0.2282` a `0.0160`** (~93 % de reducción) y elevó `mAP@0.5:0.95` de **`0.9555` a `0.9734`**.
+- En la submatriz $4 \times 4$ de `test` ([`resultados/metricas_matriz_confusion.csv`](resultados/metricas_matriz_confusion.csv)), `corrida_regularizada` logró **57/57 aciertos (`Precision = 1.0`, `Recall = 1.0`, `Specificity = 1.0`, `F1 = 1.0` en las 4 clases)**.
+
+### 2. Rendimiento local en GPU (`NVIDIA GeForce GTX 1660 Ti`)
+
+Medición sobre 300 frames ([`resultados/rendimiento_local.csv`](resultados/rendimiento_local.csv)):
+- **Inferencia GPU promedio:** `16.90 ms` (`p95: 24.91 ms`, ~59.2 FPS teóricos).
+- **Tasa efectiva de captura + inferencia:** `29.7 FPS` promedio global (`30.12 FPS` en estado estable, `p95: 32.5 FPS`), acoplada al límite nativo de 30 Hz de la webcam.
+
+### 3. Evidencia visual (`resultados/`)
+
+![Comparativa entre corridas](resultados/comparativa_corridas.png)
+![Matriz de confusión corrida regularizada](resultados/matriz_confusion_regularizada.png)
+![Detección en tiempo real de las 4 poses](resultados/captura_tiempo_real.png)
+![Juego 3D funcionando con overlay PiP](resultados/captura_juego_pip.png)
 
 ## Enlaces del proyecto
 
-- **Repositorio GitHub:** `[PENDIENTE]`
-- **Notebook en Google Colab:** `[PENDIENTE]`
-- **Dataset y modelo en Mendeley Data:** `[PENDIENTE]`
+- **Repositorio GitHub:** https://github.com/Kaput550/ProyectoFinalIA
+- **Notebook de entrenamiento:** `notebooks/entrenamiento_yolov8_poses.ipynb`
+- **Modelo entrenado final:** `models/best.pt`

@@ -322,8 +322,8 @@ Todas las gráficas se guardan con `dpi=150` en `RUTA_SALIDA/resultados/` y adem
 **Requisitos:**
 
 - Argumentos: `--weights` (`models/best.pt`), `--camara` (0), `--host`, `--port`, `--conf` (0.5), `--imgsz` (640), `--video-cada` (3), `--sin-video`, `--ventana` (abre una ventana de OpenCV con las cajas y los FPS), y `--medir N` (mide N frames y escribe `resultados/rendimiento_local.csv`).
-- Semilla y `device` según las reglas 4–5. En CUDA, `half=True`. Se hace una inferencia de calentamiento antes del bucle.
-- Cámara con `CAP_DSHOW`, 640×480 y `CAP_PROP_BUFFERSIZE = 1`; `cv2.flip(frame, 1)` antes de inferir.
+- Semilla y `device` según las reglas 4–5 (precisión estándar FP32, sin `half=True`). Se hace una inferencia de calentamiento antes del bucle.
+- Cámara en Windows con `CAP_MSMF` (respaldo a `CAP_DSHOW`), 640×480, `CAP_PROP_FPS = 30` y `CAP_PROP_BUFFERSIZE = 1`; `cv2.flip(frame, 1)` antes de inferir.
 - `model.predict(frame, imgsz, conf, agnostic_nms=True, verbose=False)` y selección de la detección según el contrato.
 - **Modo prueba automático:** si `model.names` no contiene las 4 clases y sí contiene `person`, se filtra `person`, se manda `neutral` y se imprime una advertencia.
 - Bucle `asyncio`: lectura de cámara e inferencia con `asyncio.to_thread`; envío con `websockets.broadcast`. `cv2.imshow` y `waitKey` se quedan en el hilo principal.

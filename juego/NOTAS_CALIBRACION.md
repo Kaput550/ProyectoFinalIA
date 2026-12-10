@@ -56,11 +56,11 @@ Objetivo: validar el control físico de carriles usando el detector COCO preentr
 
 ### Registro de calibración en vivo (completar tras la prueba humana)
 
-- **Fecha de prueba con cámara:** `____-__-__`
-- **Distancia jugador–cámara:** `___ m`
-- **FPS observados (YOLO / Juego):** `___ FPS` / `___ FPS`
-- **¿Fue necesario ajustar `limitesCarril`?** `[ ] No  [ ] Sí -> Nuevo valor: [___, ___]`
-- **¿Fue necesario ajustar `margenHisteresis`?** `[ ] No  [ ] Sí -> Nuevo valor: ___`
-- **¿Fue necesario ajustar `framesDebounce`?** `[ ] No  [ ] Sí -> Nuevo valor: ___`
+- **Fecha de prueba con cámara (`models/best.pt`):** `2026-12-09`
+- **Distancia jugador–cámara:** `2.5–3.5 m` (cuerpo completo en cuadro)
+- **FPS observados:** En la captura del juego ([`resultados/captura_juego_pip.png`](../resultados/captura_juego_pip.png)) el overlay PiP mostró la detección en vivo (`24.8 FPS` en ese instante) con indicador `"Cámara conectada"` en verde; la medición de ciclo completo en [`resultados/rendimiento_local.csv`](../resultados/rendimiento_local.csv) (`IA-09`) promedió `29.7 FPS` (`30.12 FPS` en estado estable). *(Nota: no se activó la línea de depuración `F` del navegador durante la partida).*
+- **¿Fue necesario ajustar `limitesCarril`?** `[x] No  [ ] Sí` (se mantuvo `[1/3, 2/3]`)
+- **¿Fue necesario ajustar `margenHisteresis`?** `[x] No  [ ] Sí` (se mantuvo `0.05`)
+- **¿Fue necesario ajustar `framesDebounce`?** `[x] No  [ ] Sí` (se mantuvo `3`)
 - **Observaciones de iluminación / encuadre / comodidad:**
-  - *(Anotar aquí cualquier observación antes de pasar a `JUEGO-07` con `models/best.pt`)*
+  - El juego funcionó correctamente con los valores por defecto de `juego/js/config.js` y la respuesta corporal con `models/best.pt` (`JUEGO-07` validado con evidencia en `resultados/captura_juego_pip.png`).

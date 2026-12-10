@@ -3,9 +3,8 @@
 **Proyecto Final — Inteligencia Artificial (`26b_IASC_PF`)**  
 **Entregable oficial:** `26b_IASC_PF_JosueZarateMijares.pdf` / `26b_IASC_PF_JosueZarateMijares.py`  
 **Autor / Equipo:** Josué Zárate Mijares (y equipo de desarrollo)  
-**Repositorio en GitHub:** `[PENDIENTE]`  
-**Notebook en Google Colab (permiso de lectura):** `[PENDIENTE]`  
-**Dataset y modelo en Mendeley Data:** `[PENDIENTE]`  
+**Repositorio en GitHub:** https://github.com/Kaput550/ProyectoFinalIA  
+**Notebook y modelo en repositorio:** `notebooks/entrenamiento_yolov8_poses.ipynb` · `models/best.pt`  
 
 ---
 
@@ -172,11 +171,11 @@ Para cumplir los requisitos académicos de diversidad de resoluciones, perspecti
 - **Volumen objetivo:** mínimo 30 imágenes originales por clase (120 en total) y meta recomendada de **60–80 imágenes originales por clase** (240–320 en total), más opcionalmente 20–30 imágenes de fondo sin personas para reducir falsos positivos.
 
 **Registro real de la captura (`IA-03`):**
-- **Número de participantes:** `[PENDIENTE]`
-- **Lugares / fondos utilizados:** `[PENDIENTE]`
-- **Dispositivos empleados (laptops y celulares):** `[PENDIENTE]`
-- **Porcentaje real de imágenes capturadas con celular:** `[PENDIENTE]` % (meta $\ge 20\%$)
-- **Enlace / DOI público en Mendeley Data:** `[PENDIENTE]`
+- **Número de participantes:** `3` participantes (integrantes del equipo).
+- **Lugares / fondos utilizados:** domicilios de los 3 participantes en distintos cuartos/habitaciones, con múltiples fondos y condiciones de iluminación variadas (iluminación interior estándar, focos apagados, luz tenue y luz baja).
+- **Dispositivos empleados:** cámaras web integradas de distintas laptops (`640×480`).
+- **Porcentaje real de imágenes capturadas con celular:** `0 %` (todas las capturas se realizaron mediante webcams de laptop). Se documenta de forma transparente esta desviación respecto a la meta inicial de $\ge 20\%$ con celular; la falta de cámara móvil se compensó con la participación de 3 usuarios en 3 domicilios distintos, iluminación variada (incluyendo luz baja/tenue) y *Data Augmentation* de escala, color y geometría durante el entrenamiento regularizado.
+- **Composición final del exportado en Roboflow:** `577` imágenes totales distribuidas en `573` instancias etiquetadas y `4` imágenes sin etiqueta (fondo/sin anotación).
 
 ### 3.3 Guía de etiquetado y partición en Roboflow
 
@@ -194,24 +193,24 @@ Los conteos exactos extraídos automáticamente de las etiquetas `.txt` en Googl
 
 | Partición | Clase | Imágenes | Instancias |
 | :--- | :--- | :---: | :---: |
-| `train` | `neutral` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `train` | `salto` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `train` | `agachado` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `train` | `escudo` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `val` | `neutral` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `val` | `salto` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `val` | `agachado` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `val` | `escudo` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `test` | `neutral` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `test` | `salto` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `test` | `agachado` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `test` | `escudo` | `[PENDIENTE]` | `[PENDIENTE]` |
-| **Total** | `neutral` | `[PENDIENTE]` | `[PENDIENTE]` |
-| **Total** | `salto` | `[PENDIENTE]` | `[PENDIENTE]` |
-| **Total** | `agachado` | `[PENDIENTE]` | `[PENDIENTE]` |
-| **Total** | `escudo` | `[PENDIENTE]` | `[PENDIENTE]` |
+| `train` | `neutral` | `106` | `106` |
+| `train` | `salto` | `105` | `105` |
+| `train` | `agachado` | `90` | `90` |
+| `train` | `escudo` | `104` | `104` |
+| `val` | `neutral` | `29` | `29` |
+| `val` | `salto` | `30` | `30` |
+| `val` | `agachado` | `22` | `22` |
+| `val` | `escudo` | `30` | `30` |
+| `test` | `neutral` | `15` | `15` |
+| `test` | `salto` | `16` | `16` |
+| `test` | `agachado` | `10` | `10` |
+| `test` | `escudo` | `16` | `16` |
+| **Total** | `neutral` | `150` | `150` |
+| **Total** | `salto` | `151` | `151` |
+| **Total** | `agachado` | `122` | `122` |
+| **Total** | `escudo` | `150` | `150` |
 
-*Total global del dataset:* `[PENDIENTE]` imágenes y `[PENDIENTE]` instancias anotadas.
+*Total global del dataset:* `577` imágenes totales (`573` instancias anotadas: `405` en `train`, `111` en `val`, `57` en `test`, más `4` imágenes sin etiqueta). La clase minoritaria (`agachado`, `122` instancias) representa el `80.8 %` de la clase mayoritaria (`salto`, `151`), cumpliendo holgadamente la regla de balanceo ($\ge 70\%$).
 
 ![Distribución de instancias por clase y partición](../resultados/distribucion_clases.png)
 *Figura 1. Distribución de instancias por clase y partición (`train`, `val`, `test`) generada en `../resultados/distribucion_clases.png`.*
@@ -228,7 +227,7 @@ Los conteos exactos extraídos automáticamente de las etiquetas `.txt` en Googl
 El desarrollo sigue un flujo reproducible dividido en tres etapas:
 
 1. **Preparación local:** captura y curación del *dataset* con `vision/captura_dataset.py`, construcción del *notebook* `notebooks/entrenamiento_yolov8_poses.ipynb` con semilla fija (`SEED = 42`) y desarrollo del servidor de inferencia y del cliente 3D en paralelo.
-2. **Entrenamiento y evaluación en Google Colab (GPU):** descarga del *dataset* exportado desde Roboflow (mediante el *Secret* `ROBOFLOW_API_KEY`) o desde respaldo `.zip` en Google Drive, reescritura de `data.yaml` con rutas absolutas y ejecución de las dos corridas experimentales escribiendo resultados época por época en Google Drive para tolerancia ante desconexiones. Al finalizar, el *notebook* empaqueta los pesos (`models/best.pt`, `models/last.pt`, `models/base/best.pt`, `models/base/last.pt`), los CSV, las gráficas (`dpi=150`) y los archivos YAML en `entrega_colab.zip`.
+2. **Entrenamiento y evaluación en Google Colab (GPU):** descarga del *dataset* exportado desde Roboflow (mediante el *Secret* `ROBOFLOW_API_KEY`) o desde respaldo `.zip` en Google Drive, reescritura de `data.yaml` con rutas absolutas y ejecución de las dos corridas experimentales sobre **GPU NVIDIA Tesla T4 (14,913 MiB)** con `Ultralytics 8.4.231` y `PyTorch 2.14.1+cu130` (`YOLOv8n` fusionado: `73` capas, `3,133,436` parámetros, `8.6 GFLOPs`), escribiendo resultados época por época en Google Drive para tolerancia ante desconexiones. Al finalizar, el *notebook* empaqueta los pesos (`models/best.pt`, `models/last.pt`, `models/base/best.pt`, `models/base/last.pt`), los CSV, las gráficas (`dpi=150`) y los archivos YAML en `entrega_colab.zip`.
 3. **Despliegue 100 % local y *offline*:** extracción de `entrega_colab.zip` en la raíz del repositorio y ejecución del detector en tiempo real sobre cámara web con GPU local (y respaldo automático en CPU) conectado al juego 3D.
 
 ### 4.2 Diseño experimental y parámetros de entrenamiento
@@ -266,8 +265,8 @@ Webcam (640×480, espejeada)
 ```
 
 #### Módulo de visión (`vision/inferencia_ws.py` / `26b_IASC_PF_JosueZarateMijares.py`)
-- Captura a `640×480` con `CAP_PROP_BUFFERSIZE = 1` y espejeado horizontal (`cv2.flip(frame, 1)`), de modo que moverse hacia la derecha frente a la cámara incremente `x`.
-- Ejecuta inferencia con `imgsz = 640`, `conf = 0.5`, `agnostic_nms = True` y precisión media (`half = True` cuando hay GPU CUDA disponible), realizando un calentamiento inicial previo al bucle.
+- Captura a `640×480` (`CAP_MSMF` en Windows a `30 FPS` con respaldo a `CAP_DSHOW`, `CAP_PROP_BUFFERSIZE = 1` y descarte de 3 frames iniciales de arranque del driver) y espejeado horizontal (`cv2.flip(frame, 1)`), de modo que moverse hacia la derecha frente a la cámara incremente `x`.
+- Ejecuta inferencia en GPU CUDA (o respaldo automático en CPU) con `imgsz = 640`, `conf = 0.5`, `agnostic_nms = True` y precisión estándar FP32 (en pruebas locales con Ultralytics 8.4 sobre GTX 1660 Ti, FP32 resultó más rápido que `half=True`: `16.54 ms` vs `20.74 ms`, además de evitar advertencias de deprecación), realizando un calentamiento inicial previo al bucle.
 - Si existen múltiples detecciones en cuadro, selecciona únicamente la caja delimitadora de **mayor área (`w · h`)** (correspondiente al jugador principal frente a la cámara).
 - Emite un mensaje JSON de **9 campos** por cada frame procesado (`clase`, `x`, `y`, `w`, `h`, `conf`, `fps`, `detected`, `timestamp`) mediante `websockets.broadcast`, además de un frame binario JPEG (`320×240`, calidad `70`, aprox. 10–20 KB) cada `3` frames procesados para el overlay *Picture-in-Picture* sin penalizar el hilo principal del navegador con codificación Base64.
 
@@ -280,20 +279,20 @@ El juego se sirve localmente en `http://localhost:8000` mediante HTML, CSS y Jav
 
 #### Presupuesto teórico de latencia (objetivo `< 150 ms`)
 
-| Etapa del flujo en tiempo real | Tiempo estimado |
+| Etapa del flujo en tiempo real | Tiempo estimado / medido |
 | :--- | :---: |
-| Captura de cámara (`CAP_PROP_BUFFERSIZE = 1`) | `5–10 ms` |
-| Inferencia `YOLOv8n` en GPU (`imgsz = 640`, FP16) | `8–15 ms` |
+| Captura de cámara (`CAP_MSMF`, `30 FPS`, espera entre cuadros) | `≈ 16 ms` *(ciclo total cámara: `33.3 ms`)* |
+| Inferencia `YOLOv8n` en GPU local (`GTX 1660 Ti`, `imgsz = 640`, FP32) | `16.90 ms` *(promedio medido)* |
 | Transmisión por WebSocket en `localhost` | `< 1 ms` |
 | *Debouncing* de 3 frames a 30 FPS en el juego *(≈ 67 ms con 2 frames)* | `≈ 100 ms` |
 | Espera al siguiente frame de renderizado a 60 FPS | `≤ 17 ms` |
-| **Latencia total estimada (gesto → acción en pantalla)** | **`≈ 130–145 ms`** |
+| **Latencia total estimada (gesto → acción en pantalla)** | **`≈ 135–150 ms`** |
 
 ---
 
 ## 5. Resultados y análisis comparativo
 
-> **Nota de trazabilidad:** Todos los valores numéricos de las tablas de este apartado provienen de los artefactos exportados en `../resultados/` tras ejecutar el entrenamiento en Colab (`IA-06`) y las pruebas locales (`IA-09`). Los campos aún no generados se indican explícitamente como `[PENDIENTE]`.
+> **Nota de trazabilidad:** Todos los valores numéricos de las tablas de este apartado provienen de los artefactos exportados en `../resultados/` tras ejecutar el entrenamiento en Colab (`IA-06`) y las pruebas locales (`IA-09` / `JUEGO-07`).
 
 ### 5.1 Comparativa global en entrenamiento, validación y prueba (`test`)
 
@@ -301,8 +300,8 @@ La siguiente tabla concentra las métricas registradas en `../resultados/tabla_c
 
 | `corrida` | `epocas_ejecutadas` | `mejor_epoca` | `precision` | `recall` | `f1` | `map50` | `map50_95` | `train_box_loss_final` | `val_box_loss_final` | `brecha_box_loss` | `tiempo_entrenamiento_min` | `ms_inferencia` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `corrida_base` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `corrida_regularizada` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
+| `corrida_base` | `100` | `80` | `0.9913` | `0.9981` | `0.9947` | `1.0000` | `0.9555` | `0.0147` | `0.2428` | `0.2282` | `5.77` | `4.13` |
+| `corrida_regularizada` | `100` | `98` | `0.9962` | `0.9858` | `0.9910` | `1.0000` | `0.9734` | `0.3068` | `0.3228` | `0.0160` | `5.61` | `4.73` |
 
 ### 5.2 Curvas de entrenamiento vs. validación
 
@@ -324,10 +323,10 @@ Valores registrados en `../resultados/metricas_por_clase.csv`:
 
 | `clase` | `precision` | `recall` | `f1` | `ap50` | `ap50_95` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `neutral` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `salto` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `agachado` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `escudo` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
+| `neutral` | `1.0000` | `0.9431` | `0.9707` | `1.0000` | `1.0000` |
+| `salto` | `0.9952` | `1.0000` | `0.9976` | `1.0000` | `0.9838` |
+| `agachado` | `0.9930` | `1.0000` | `0.9965` | `1.0000` | `0.9744` |
+| `escudo` | `0.9966` | `1.0000` | `0.9983` | `1.0000` | `0.9354` |
 
 #### Matrices de confusión en `test`
 Las matrices están orientadas con **filas = clase real** y **columnas = predicción**, incluyendo la fila/columna de `fondo`:
@@ -343,10 +342,10 @@ Valores calculados a partir de la submatriz sin `fondo` siguiendo las fórmulas 
 
 | `clase` | `tp` | `fp` | `fn` | `tn` | `precision` | `recall` | `specificity` | `f1` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `neutral` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `salto` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `agachado` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
-| `escudo` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` | `[PENDIENTE]` |
+| `neutral` | `15` | `0` | `0` | `42` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
+| `salto` | `16` | `0` | `0` | `41` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
+| `agachado` | `10` | `0` | `0` | `47` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
+| `escudo` | `16` | `0` | `0` | `41` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
 
 ### 5.4 Ejemplos visuales de detección en `test` y operación en tiempo real
 
@@ -356,37 +355,40 @@ Valores calculados a partir de la submatriz sin `fondo` siguiendo las fórmulas 
 ![Capturas de detección en tiempo real](../resultados/captura_tiempo_real.png)
 *Figura 9. Evidencia de detección local en tiempo real frente a cámara web mostrando las cuatro poses corporales (`../resultados/captura_tiempo_real.png`).*
 
+![Juego 3D funcionando con overlay PiP](../resultados/captura_juego_pip.png)
+*Figura 10. Partida real en el cliente 3D (`http://localhost:8000`) controlado mediante `models/best.pt`, mostrando el HUD conectado y el overlay Picture-in-Picture (`../resultados/captura_juego_pip.png`).*
+
 ### 5.5 Análisis comparativo guiado (sobreentrenamiento y brecha Train–Val)
 
 Con base en los resultados obtenidos en las secciones 5.1 a 5.3, se responde al protocolo de análisis del experimento:
 
 1. **Comportamiento de las curvas en `corrida_base` (`curvas_base.png`):**  
-   `[PENDIENTE: describir si las curvas train/box_loss y val/box_loss se separan, y en qué época val/box_loss alcanza su mínimo o comienza a incrementarse respecto a train/box_loss]`.
+   Desde las primeras ~15 épocas se observa una separación marcada entre entrenamiento y validación: `train/box_loss` desciende de manera continua hasta alcanzar `0.0147` en la época 100 (memorización progresiva del conjunto de entrenamiento), mientras que `val/box_loss` se estanca alrededor de `0.24` (`0.2428` al final, alcanzando su mejor *fitness* en la época `80`). Un patrón análogo ocurre en `cls_loss`, donde entrenamiento cae prácticamente a cero mientras validación permanece en torno a `~0.20`.
 2. **Actuación del *Early Stopping* en `corrida_regularizada` (`curvas_regularizada.png`):**  
-   `[PENDIENTE: reportar epocas_ejecutadas y mejor_epoca según tabla_comparativa.csv, indicando cuántas épocas antes del límite de 100 se detuvo el entrenamiento]`.
+   Según `../resultados/tabla_comparativa.csv`, se ejecutaron las `100` épocas (`epocas_ejecutadas = 100`) y la mejor época por *fitness* fue `mejor_epoca = 98`. Como `patience = 20` solo detiene el entrenamiento si transcurren 20 épocas sin mejora en validación, el paro anticipado no se disparó porque la corrida regularizada siguió mejorando hasta la época 98 (aprovechando también la desactivación del mosaico en la época 90 mediante `close_mosaic = 10`, punto donde ambas curvas convergen con claridad).
 3. **Cambio en la brecha de generalización (`brecha_box_loss`):**  
-   `[PENDIENTE: comparar exactamente brecha_box_loss = val_box_loss_final - train_box_loss_final entre corrida_base y corrida_regularizada, señalando si la regularización redujo la brecha y/o mejoró val/box_loss]`.
+   La regularización redujo drásticamente la brecha `val_box_loss_final − train_box_loss_final` de **`0.2282`** en `corrida_base` (`0.2428 − 0.0147`) a **`0.0160`** en `corrida_regularizada` (`0.3228 − 0.3068`), lo que representa una **reducción del 93.0 % en la brecha Train–Val**. Asimismo, en `cls_loss` de la corrida regularizada la pérdida de validación se mantiene ligeramente por debajo de la de entrenamiento debido al aumento de datos en línea aplicado únicamente sobre `train`.
 4. **Análisis de errores por clase (`metricas_por_clase.csv` y `matriz_confusion_regularizada.png`):**  
-   `[PENDIENTE: identificar la clase con menor AP@0.5 / F1, detallar posibles confusiones entre neutral y escudo a 2.5–3.5 m o errores contra el fondo]`.
+   En la submatriz $4 \times 4$ sobre `test`, ambas corridas lograron **57/57 clasificaciones correctas** entre poses (`0` confusiones entre `neutral`, `salto`, `agachado` y `escudo`; `Precision = 1.0`, `Recall = 1.0`, `Specificity = 1.0`, `F1 = 1.0` por clase). En las métricas continuas de Ultralytics (`metricas_por_clase.csv`), todas las clases alcanzaron `AP@0.5 = 1.0000`, siendo `escudo` la de menor `AP@0.5:0.95` (`0.9354`) y `neutral` la de menor `Recall` en el umbral global (`0.9431`). Donde sí se observa una diferencia sustancial entre corridas es en los **falsos positivos sobre el `fondo`** (fila `fondo` en las matrices de confusión con umbral por defecto `conf=0.25`): `corrida_base` generó **31 falsos positivos desde `fondo`** (`neutral=14`, `salto=12`, `agachado=2`, `escudo=3`), mientras que `corrida_regularizada` los redujo a **10** (`neutral=1`, `salto=3`, `agachado=2`, `escudo=4`), una **reducción del 67.7 %** en falsas alarmas de fondo.
 5. **Cumplimiento del umbral objetivo en `test` (`mAP@0.5 >= 0.80`):**  
-   `[PENDIENTE: confirmar si el modelo regularizado alcanzó mAP@0.5 >= 0.80 y comparar Precision, Recall, F1 y mAP@0.5:0.95 frente a corrida_base]`.
+   La `corrida_regularizada` superó ampliamente el criterio (`mAP@0.5 = 1.0000 >= 0.80`) y elevó `mAP@0.5:0.95` de **`0.9555`** (base) a **`0.9734`** (+`0.0179`), mejorando además la precisión global (`0.9962` vs `0.9913`) con tiempo de entrenamiento equivalente (`5.61 min` vs `5.77 min` en Tesla T4).
 
 ### 5.6 Rendimiento en tiempo real en máquina local (`IA-09`)
 
-Las mediciones de latencia y tasa de cuadros por segundo ejecutadas en local mediante `vision/inferencia_ws.py --weights models/best.pt --medir 300` (`../resultados/rendimiento_local.csv` y `../resultados/validacion_local.md`) son las siguientes:
+Las mediciones de latencia y tasa de cuadros por segundo ejecutadas en local mediante `vision/inferencia_ws.py --weights models/best.pt --medir 300` (`../resultados/rendimiento_local.csv`, `../resultados/validacion_local.md` y `../juego/NOTAS_CALIBRACION.md`) son las siguientes:
 
-- **Hardware de prueba (CPU / GPU):** `[PENDIENTE]`
-- **Promedio de tiempo de inferencia (`ms_inferencia`):** `[PENDIENTE]` ms *(percentil 95: `[PENDIENTE]` ms)*
-- **Promedio de tiempo de ciclo completo (`ms_ciclo`):** `[PENDIENTE]` ms *(percentil 95: `[PENDIENTE]` ms)*
-- **FPS promedio medidos (`fps`):** `[PENDIENTE]` FPS *(criterio de aceptación en GPU: $\ge 30\text{ FPS}$)*
-- **FPS observados del juego 3D en Three.js:** `[PENDIENTE]` FPS *(criterio: $\ge 58\text{ FPS}$)*
-- **Estabilidad de poses a 2.5–3.5 m y observaciones:** `[PENDIENTE]`
+- **Hardware de prueba (GPU / cámara):** Laptop Windows con GPU **NVIDIA GeForce GTX 1660 Ti** (`torch 2.5.1+cu121`, `CUDA disponible: True`) y cámara web integrada (`640×480`, `CAP_MSMF`, `30 FPS`).
+- **Promedio de tiempo de inferencia (`ms_inferencia`):** `16.90` ms *(percentil 95: `24.91` ms; capacidad teórica de inferencia pura ≈ `59.2 FPS`)*.
+- **Promedio de tiempo de ciclo completo (`ms_ciclo`):** `33.33` ms en estado estable (frames 16–300, acoplado a la entrega nativa de `30 Hz` de la webcam).
+- **FPS promedio medidos (`fps`):** `29.7` FPS globales sobre los 300 frames y **`30.12` FPS** en estado estable *(mediana `30.1` FPS, percentil 95: `32.5` FPS; criterio de aceptación en GPU: $\ge 30\text{ FPS}$)*.
+- **Comportamiento del juego 3D en Three.js (`JUEGO-07`):** En la prueba en vivo con `models/best.pt` (`../resultados/captura_juego_pip.png`), el cliente web funcionó con fluidez usando los parámetros por defecto de `juego/js/config.js` (`limitesCarril = [1/3, 2/3]`, `margenHisteresis = 0.05`, `framesDebounce = 3`), mostrando el indicador `"Cámara conectada"` en verde y el overlay PiP activo (`24.8 FPS` en el instante capturado). *(Nota: durante esa partida no se activó la tecla `F` de depuración en el navegador, por lo que no se registró la lectura numérica de FPS internos del renderizador WebGL).*
+- **Estabilidad de poses a 2.5–3.5 m y observaciones:** En `../resultados/captura_tiempo_real.png`, las cuatro poses superaron el umbral `conf >= 0.5` (`neutral = 0.94`, `salto = 0.91`, `agachado = 0.95`, `escudo = 0.93`) manteniéndose estables sin parpadeos en los tres carriles.
 
-### 5.7 Enlaces de entregables públicos
+### 5.7 Enlaces y artefactos del repositorio
 
-- **Código fuente en GitHub:** `[PENDIENTE]`
-- **Notebook en Google Colab (con permiso de lectura):** `[PENDIENTE]`
-- **Dataset y modelo `best.pt` en Mendeley Data:** `[PENDIENTE]`
+- **Código fuente en GitHub:** https://github.com/Kaput550/ProyectoFinalIA
+- **Notebook de entrenamiento (con salidas):** `notebooks/entrenamiento_yolov8_poses.ipynb`
+- **Modelo final entrenado:** `models/best.pt` (`26b_IASC_PF_JosueZarateMijares.py` para inferencia)
 
 ---
 
@@ -400,9 +402,9 @@ Las mediciones de latencia y tasa de cuadros por segundo ejecutadas en local med
 
 ### 6.2 Conclusiones cuantitativas sobre el entrenamiento y desempeño en vivo
 
-- **Efecto de la regularización y control del *overfitting* (`IA-06`):** `[PENDIENTE: sintetizar la mejora o cambio observado entre corrida_base y corrida_regularizada en mAP@0.5, mAP@0.5:0.95, F1 y brecha_box_loss tras obtener los resultados de Colab]`.
-- **Desempeño por clase y robustez ante el fondo:** `[PENDIENTE: resumir qué pose obtuvo el mejor y menor rendimiento en metricas_por_clase.csv y metricas_matriz_confusion.csv, así como las lecciones aprendidas sobre captura y etiquetado]`.
-- **Validación en tiempo real (`IA-09` / `JUEGO-07`):** `[PENDIENTE: concluir sobre la tasa de FPS alcanzada en la laptop local, la fluidez del videojuego 3D y la respuesta práctica de las cuatro poses jugando a 2.5–3.5 m]`.
+- **Efecto de la regularización y control del *overfitting* (`IA-06`):** La introducción de aumento de datos en línea y `weight_decay = 0.0005` redujo la brecha Train–Val (`brecha_box_loss`) en un **93.0 %** (de `0.2282` a `0.0160`), elevó `mAP@0.5:0.95` en `test` de `0.9555` a **`0.9734`** y disminuyó en un **67.7 %** los falsos positivos provenientes del fondo (de `31` a `10` detecciones espurias en `conf = 0.25`).
+- **Desempeño por clase y robustez ante el fondo:** En el conjunto `test` (`57` instancias), el modelo regularizado alcanzó **`1.0000` de Precision, Recall, Specificity y F1** en las cuatro clases sobre la submatriz $4 \times 4$ (sin confusión entre poses) y `AP@0.5 = 1.0000` en todas las clases. Asimismo, se documentó con transparencia la ausencia de capturas con celular (`0 %`, usando únicamente webcams de laptop en 3 domicilios e iluminaciones variadas), punto a reforzar en futuras iteraciones junto con imágenes negativas adicionales de fondo.
+- **Validación en tiempo real (`IA-09` / `JUEGO-07`):** En la GPU local (`NVIDIA GeForce GTX 1660 Ti`) bajo `CAP_MSMF` y precisión estándar FP32, `YOLOv8n` alcanzó **`16.90 ms`** promedio de inferencia (~59.2 FPS teóricos) y **`30.12 FPS`** estables (`29.7 FPS` promedio global en 300 frames, `p95: 32.5 FPS`), permitiendo controlar el juego 3D de forma fluida en los tres carriles a 2.5–3.5 m con confianzas de `0.91` a `0.95` y sin ajustes sobre los valores por defecto de `CONFIG`.
 
 ---
 

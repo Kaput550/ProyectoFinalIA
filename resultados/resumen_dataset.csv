@@ -1,0 +1,17 @@
+particion,clase,imagenes,instancias
+train,neutral,106,106
+train,salto,105,105
+train,agachado,90,90
+train,escudo,104,104
+val,neutral,29,29
+val,salto,30,30
+val,agachado,22,22
+val,escudo,30,30
+test,neutral,15,15
+test,salto,16,16
+test,agachado,10,10
+test,escudo,16,16
+total,neutral,150,150
+total,salto,151,151
+total,agachado,122,122
+total,escudo,150,150
