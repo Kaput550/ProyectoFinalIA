@@ -149,3 +149,4 @@ Medición sobre 300 frames ([`resultados/rendimiento_local.csv`](resultados/rend
 - **Repositorio GitHub:** https://github.com/Kaput550/ProyectoFinalIA
 - **Notebook de entrenamiento:** `notebooks/entrenamiento_yolov8_poses.ipynb`
 - **Modelo entrenado final:** `models/best.pt`
+- **Dataset en MendeleyData:** https://data.mendeley.com/datasets/mhynpk2n83/1
